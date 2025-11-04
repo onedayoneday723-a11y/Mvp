@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة التداول المتقدمة</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        color: #fff;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .header {
+        background: rgba(30, 41, 59, 0.5);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(71, 85, 105, 0.5);
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .header h1 {
+        font-size: 32px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .balance-info {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .balance-card {
+        background: rgba(51, 65, 85, 0.5);
+        padding: 15px 25px;
+        border-radius: 10px;
+        min-width: 200px;
+    }
+
+    .balance-label {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .balance-value {
+        font-size: 28px;
+        font-weight: bold;
+    }
+
+    .green { color: #22c55e; }
+    .red { color: #ef4444; }
+    .blue { color: #3b82f6; }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 25px;
+        margin-bottom: 25px;
+    }
+
+    @media (max-width: 1024px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .card {
+        background: rgba(30, 41, 59, 0.5);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(71, 85, 105, 0.5);
+        border-radius: 15px;
+        padding: 25px;
+    }
+
+    .card h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .price-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .current-price {
+        font-size: 32px;
+        font-family: 'Courier New', monospace;
+        color: #22c55e;
+    }
+
+    .chart-container {
+        background: rgba(15, 23, 42, 0.5);
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    .pairs-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .pair-btn {
+        background: rgba(51, 65, 85, 0.5);
+        border: 1px solid rgba(71, 85, 105, 0.5);
+        color: #fff;
+        padding: 15px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .pair-btn:hover {
+        background: rgba(71, 85, 105, 0.8);
+        transform: translateY(-2px);
+    }
+
+    .pair-btn.active {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+    }
+
+    .pair-name {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .pair-price {
+        font-size: 12px;
+        color: #94a3b8;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        width: 100%;
+        background: rgba(51, 65, 85, 0.8);
+        border: 1px solid rgba(71, 85, 105, 0.5);
+        color: #fff;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #3b82f6;
+    }
+
+    .btn-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .btn {
+        padding: 15px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-buy {
+        background: #22c55e;
+        color: #fff;
+    }
+
+    .btn-buy:hover {
+        background: #16a34a;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-sell {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    .btn-sell:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .positions-table {
+        width: 100%;
+        border-collapse: collapse;
+        overflow-x: auto;
+        display: block;
+    }
+
+    .positions-table thead {
+        background: rgba(51, 65, 85, 0.5);
+    }
+
+    .positions-table th,
+    .positions-table td {
+        padding: 15px;
+        text-align: right;
+        border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+    }
+
+    .positions-table th {
+        color: #94a3b8;
+        font-weight: 600;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    .badge-buy {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+    }
+
+    .btn-close {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-close:hover {
+        background: rgba(239, 68, 68, 0.4);
+    }
+
+    .icon {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .live-indicator {
+        width: 10px;
+        height: 10px;
+        background: #22c55e;
+        border-radius: 50%;
+        display: inline-block;
+        animation: pulse 2s ease-in-out infinite;
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="live-indicator"></span>
+                منصة التداول المتقدمة
+            </h1>
+            <div class="balance-info">
+                <div class="balance-card">
+                    <div class="balance-label">الرصيد المتاح</div>
+                    <div class="balance-value green" id="balance">$10,000.00</div>
+                </div>
+                <div class="balance-card">
+                    <div class="balance-label">المراكز المفتوحة</div>
+                    <div class="balance-value blue" id="positionsCount">0</div>
+                </div>
+                <div class="balance-card">
+                    <div class="balance-label">إجمالي الربح/الخسارة</div>
+                    <div class="balance-value" id="totalPnL">$0.00</div>
+                </div>
+            </div>
+        </div>
+
+```
+    <div class="main-grid">
+        <div class="card">
+            <div class="price-header">
+                <h2 id="selectedPair">BTC/USD</h2>
+                <div class="current-price" id="currentPrice">$45,000.00</div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <div class="pairs-grid">
+                <button class="pair-btn active" onclick="selectPair('BTC/USD', 45000)">
+                    <div class="pair-name">BTC/USD</div>
+                    <div class="pair-price">$45,000.00</div>
+                </button>
+                <button class="pair-btn" onclick="selectPair('ETH/USD', 3000)">
+                    <div class="pair-name">ETH/USD</div>
+                    <div class="pair-price">$3,000.00</div>
+                </button>
+                <button class="pair-btn" onclick="selectPair('XRP/USD', 0.5)">
+                    <div class="pair-name">XRP/USD</div>
+                    <div class="pair-price">$0.50</div>
+                </button>
+                <button class="pair-btn" onclick="selectPair('EUR/USD', 1.08)">
+                    <div class="pair-name">EUR/USD</div>
+                    <div class="pair-price">$1.08</div>
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>تنفيذ الصفقة</h2>
+            
+            <div class="form-group">
+                <label class="form-label">نوع الأمر</label>
+                <select class="form-control" id="orderType">
+                    <option value="market">أمر سوق</option>
+                    <option value="limit">أمر محدد</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">المبلغ ($)</label>
+                <input type="number" class="form-control" id="amount" placeholder="أدخل المبلغ" min="0" step="0.01">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-buy" onclick="executeTrade('buy')">
+                    ▲ شراء
+                </button>
+                <button class="btn btn-sell" onclick="executeTrade('sell')">
+                    ▼ بيع
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="positionsCard" style="display: none;">
+        <h2>المراكز المفتوحة</h2>
+        <table class="positions-table">
+            <thead>
+                <tr>
+                    <th>الزوج</th>
+                    <th>النوع</th>
+                    <th>المبلغ</th>
+                    <th>سعر الدخول</th>
+                    <th>السعر الحالي</th>
+                    <th>الربح/الخسارة</th>
+                    <th>الوقت</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody id="positionsBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let balance = 10000;
+    let positions = [];
+    let currentPair = 'BTC/USD';
+    let prices = {
+        'BTC/USD': 45000,
+        'ETH/USD': 3000,
+        'XRP/USD': 0.5,
+        'EUR/USD': 1.08
+    };
+
+    // إعداد الرسم البياني
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    const chartData = {
+        labels: [],
+        datasets: [{
+            label: 'السعر',
+            data: [],
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            borderWidth: 2,
+            tension: 0.4,
+            fill: true
+        }]
+    };
+
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: chartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    grid: { color: 'rgba(71, 85, 105, 0.3)' },
+                    ticks: { color: '#94a3b8' }
+                },
+                x: {
+                    grid: { color: 'rgba(71, 85, 105, 0.3)' },
+                    ticks: { color: '#94a3b8' }
+                }
+            }
+        }
+    });
+
+    // تهيئة بيانات الرسم البياني
+    function initChart() {
+        const basePrice = prices[currentPair];
+        chartData.labels = [];
+        chartData.datasets[0].data = [];
+        
+        for (let i = 30; i >= 0; i--) {
+            chartData.labels.push(`${i}د`);
+            chartData.datasets[0].data.push(basePrice + (Math.random() - 0.5) * basePrice * 0.02);
+        }
+        chart.update();
+    }
+
+    initChart();
+
+    // تحديث الأسعار
+    setInterval(() => {
+        Object.keys(prices).forEach(pair => {
+            const change = (Math.random() - 0.5) * prices[pair] * 0.001;
+            prices[pair] = Math.max(0.01, prices[pair] + change);
+        });
+
+        // تحديث الرسم البياني
+        chartData.labels.shift();
+        chartData.labels.push('الآن');
+        chartData.datasets[0].data.shift();
+        const lastPrice = chartData.datasets[0].data[chartData.datasets[0].data.length - 1];
+        const change = (Math.random() - 0.5) * lastPrice * 0.01;
+        chartData.datasets[0].data.push(lastPrice + change);
+        chart.update('none');
+
+        // تحديث السعر الحالي
+        document.getElementById('currentPrice').textContent = '$' + prices[currentPair].toFixed(2);
+
+        // تحديث المراكز
+        updatePositions();
+    }, 2000);
+
+    function selectPair(pair, basePrice) {
+        currentPair = pair;
+        prices[pair] = basePrice;
+        
+        document.querySelectorAll('.pair-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.closest('.pair-btn').classList.add('active');
+        
+        document.getElementById('selectedPair').textContent = pair;
+        document.getElementById('currentPrice').textContent = '$' + prices[pair].toFixed(2);
+        
+        initChart();
+    }
+
+    function executeTrade(type) {
+        const amount = parseFloat(document.getElementById('amount').value);
+        
+        if (!amount || amount <= 0) {
+            alert('الرجاء إدخال مبلغ صحيح');
+            return;
+        }
+
+        const currentPrice = prices[currentPair];
+
+        if (type === 'buy') {
+            if (amount > balance) {
+                alert('رصيد غير كافٍ');
+                return;
+            }
+
+            balance -= amount;
+            positions.push({
+                id: Date.now(),
+                pair: currentPair,
+                type: 'شراء',
+                amount: amount,
+                entryPrice: currentPrice,
+                currentPrice: currentPrice,
+                time: new Date().toLocaleTimeString('ar-SA')
+            });
+
+            alert('تم تنفيذ أمر الشراء بنجاح ✓');
+        } else {
+            balance += amount;
+            alert('تم تنفيذ أمر البيع بنجاح ✓');
+        }
+
+        updateUI();
+        document.getElementById('amount').value = '';
+    }
+
+    function closePosition(id) {
+        const position = positions.find(p => p.id === id);
+        if (position) {
+            const currentPrice = prices[position.pair];
+            const pnl = (currentPrice - position.entryPrice) * (position.amount / position.entryPrice);
+            balance += position.amount + pnl;
+            positions = positions.filter(p => p.id !== id);
+            
+            alert(`تم إغلاق المركز\nالربح/الخسارة: $${pnl.toFixed(2)}`);
+            updateUI();
+        }
+    }
+
+    function updatePositions() {
+        positions.forEach(pos => {
+            pos.currentPrice = prices[pos.pair];
+        });
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('balance').textContent = '$' + balance.toFixed(2);
+        document.getElementById('positionsCount').textContent = positions.length;
+
+        let totalPnL = 0;
+        positions.forEach(pos => {
+            const pnl = (pos.currentPrice - pos.entryPrice) * (pos.amount / pos.entryPrice);
+            totalPnL += pnl;
+        });
+
+        const pnlElement = document.getElementById('totalPnL');
+        pnlElement.textContent = '$' + totalPnL.toFixed(2);
+        pnlElement.className = 'balance-value ' + (totalPnL >= 0 ? 'green' : 'red');
+
+        // تحديث جدول المراكز
+        const tbody = document.getElementById('positionsBody');
+        const card = document.getElementById('positionsCard');
+        
+        if (positions.length === 0) {
+            card.style.display = 'none';
+        } else {
+            card.style.display = 'block';
+            tbody.innerHTML = positions.map(pos => {
+                const pnl = (pos.currentPrice - pos.entryPrice) * (pos.amount / pos.entryPrice);
+                const pnlClass = pnl >= 0 ? 'green' : 'red';
+                return `
+                    <tr>
+                        <td><strong>${pos.pair}</strong></td>
+                        <td><span class="badge badge-buy">${pos.type}</span></td>
+                        <td>$${pos.amount.toFixed(2)}</td>
+                        <td>$${pos.entryPrice.toFixed(2)}</td>
+                        <td>$${pos.currentPrice.toFixed(2)}</td>
+                        <td class="${pnlClass}"><strong>$${pnl.toFixed(2)}</strong></td>
+                        <td style="color: #94a3b8; font-size: 14px;">${pos.time}</td>
+                        <td><button class="btn-close" onclick="closePosition(${pos.id})">إغلاق</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    }
+</script>
+```
+
+</body>
+</html>
